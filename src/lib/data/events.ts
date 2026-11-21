@@ -29,7 +29,7 @@ export async function getUpcomingEvents(): Promise<EventWithRelations[]> {
   return normalize(data);
 }
 
-/** Eventos realizados, por ordem cronológica (do mais antigo para o mais recente). */
+/** Eventos realizados, do mais recente para o mais antigo. */
 export async function getPastEvents(): Promise<EventWithRelations[]> {
   if (!isSupabaseConfigured()) return [];
   const { data, error } = await supabasePublic()
@@ -37,7 +37,7 @@ export async function getPastEvents(): Promise<EventWithRelations[]> {
     .select(SELECT)
     .or(`status.eq.completed,event_date.lt.${todayInMaputo()}`)
     .neq("status", "cancelled")
-    .order("event_date", { ascending: true });
+    .order("event_date", { ascending: false });
   if (error) throw error;
   return normalize(data);
 }
@@ -58,7 +58,7 @@ export async function getEventById(id: string): Promise<EventWithRelations | nul
 
 export type GalleryItem = ImageRow & { event: { name: string; slug: string; event_date: string } | null };
 
-/** Imagens da galeria com o respectivo evento, por ordem cronológica do evento. */
+/** Imagens da galeria com o respectivo evento — as mais recentes primeiro. */
 export async function getGallery(): Promise<GalleryItem[]> {
   if (!isSupabaseConfigured()) return [];
   const { data, error } = await supabasePublic()
@@ -71,6 +71,6 @@ export async function getGallery(): Promise<GalleryItem[]> {
   return items.sort((a, b) => {
     const da = a.event?.event_date ?? a.created_at.slice(0, 10);
     const db = b.event?.event_date ?? b.created_at.slice(0, 10);
-    return da.localeCompare(db) || a.sort_order - b.sort_order;
+    return db.localeCompare(da) || a.sort_order - b.sort_order;
   });
 }

@@ -29,7 +29,7 @@ export default async function EventsPage() {
         {past.length ? (
           <section aria-labelledby="anteriores">
             <h2 id="anteriores" className="mb-2 font-display text-3xl uppercase">Eventos realizados</h2>
-            <p className="mb-8 text-sm text-mute">Por ordem cronológica.</p>
+            <p className="mb-8 text-sm text-mute">Dos mais recentes para os mais antigos.</p>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {past.map((e) => <EventCard key={e.id} event={e} past />)}
             </div>

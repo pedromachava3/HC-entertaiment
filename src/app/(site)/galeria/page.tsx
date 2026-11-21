@@ -8,7 +8,7 @@ import { formatDateLong } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Galeria",
-  description: "Cartazes dos eventos produzidos pela HC Entertainment, por ordem cronológica.",
+  description: "Cartazes dos eventos produzidos pela HC Entertainment, dos mais recentes para os mais antigos.",
   alternates: { canonical: "/galeria" },
 };
 
@@ -28,7 +28,7 @@ export default async function GalleryPage() {
 
   return (
     <>
-      <PageHero eyebrow="Arquivo" title="Galeria" intro="Os cartazes das nossas festas, organizados por ordem cronológica." />
+      <PageHero eyebrow="Arquivo" title="Galeria" intro="Os cartazes das nossas festas — os mais recentes primeiro." />
       <Container>
         {items.length ? <GalleryGrid items={items} /> : <p className="text-mute">A galeria será actualizada em breve.</p>}
       </Container>

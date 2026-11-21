@@ -182,7 +182,7 @@ export default async function HomePage() {
               <div>
                 <Eyebrow><span className="h-px w-10 bg-hc-red" /> Linha do tempo</Eyebrow>
                 <SectionTitle className="mt-4">Eventos anteriores</SectionTitle>
-                <p className="mt-3 max-w-lg text-mute">As festas que já fizemos acontecer, por ordem cronológica.</p>
+                <p className="mt-3 max-w-lg text-mute">As festas que já fizemos acontecer — das mais recentes para as mais antigas.</p>
               </div>
               <Link href="/galeria" className={buttonVariants({ variant: "outline" })}>
                 Ver galeria <ArrowRight />
@@ -199,7 +199,7 @@ export default async function HomePage() {
                 <div className="mb-4 flex items-center gap-3">
                   <span className="font-display text-4xl text-hc-red">{e.event_date.slice(0, 4)}</span>
                   <span className="h-px flex-1 bg-gradient-to-r from-white/30 to-transparent" />
-                  <span className="text-xs text-white/40">#{String(i + 1).padStart(2, "0")}</span>
+                  <span className="text-xs text-white/40">#{String(past.length - i).padStart(2, "0")}</span>
                 </div>
                 <div className="overflow-hidden rounded-2xl border border-white/10 transition duration-300 group-hover:-translate-y-1 group-hover:border-hc-red/60">
                   <Poster image={e.poster} alt={`Cartaz: ${e.name}`} className="aspect-[4/5]" sizes="320px" />
