@@ -54,7 +54,7 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
     location: {
       "@type": "Place",
       name: event.venue ?? "A definir",
-      address: { "@type": "PostalAddress", streetAddress: place || undefined, addressLocality: event.city ?? undefined, addressCountry: "MZ" },
+      address: { "@type": "PostalAddress", streetAddress: place || undefined, addressLocality: event.city ?? undefined, addressRegion: "Maputo", addressCountry: "MZ" },
     },
     image: [absUrl(posterUrl(event.poster?.display_path))].filter(Boolean),
     organizer: { "@type": "Organization", name: COMPANY.name, url: publicEnv().siteUrl },
@@ -62,6 +62,7 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
     offers: event.ticket_types.map((t) => ({
       "@type": "Offer", name: t.name, price: t.price_cents / 100, priceCurrency: "MZN",
       url: `${publicEnv().siteUrl}/eventos/${event.slug}`,
+      validFrom: event.created_at,
       availability: availableOf(t) > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
     })),
   };
