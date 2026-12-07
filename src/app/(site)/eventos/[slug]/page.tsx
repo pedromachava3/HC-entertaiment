@@ -7,6 +7,8 @@ import { Alert, Badge, Container } from "@/components/ui/primitives";
 import { Poster } from "@/components/site/poster";
 import { Countdown } from "@/components/site/countdown";
 import { ManualPurchase } from "@/components/site/manual-purchase";
+import { PromoBanner } from "@/components/site/promo-banner";
+import { activePromo } from "@/lib/promo";
 import { getEventBySlug } from "@/lib/data/events";
 import { isOnSale } from "@/lib/data/site";
 import { eventStartInstant, formatDateLong, formatMZN, formatTime, todayInMaputo } from "@/lib/format";
@@ -123,6 +125,7 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
             {!isPast && event.ticket_types.length ? (
               <div className="mt-10">
                 <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-white/40">Bilhetes</h2>
+                {onSale && activePromo(event) ? <PromoBanner promo={activePromo(event)!} href={`/checkout/${event.id}`} className="mb-4" /> : null}
                 <div className="divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-white/10 bg-coal">
                   {event.ticket_types.map((t) => (
                     <div key={t.id} className="flex items-center justify-between gap-4 p-5">
@@ -147,6 +150,7 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
                       <ManualPurchase
                         eventName={event.name}
                         eventDate={event.event_date}
+                        promo={activePromo(event)}
                         types={event.ticket_types.map((t) => ({ name: t.name, priceCents: Number(t.price_cents) }))}
                       />
                     </div>

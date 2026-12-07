@@ -116,6 +116,21 @@ export const eventFormSchema = z.object({
         .slice(0, 60),
     ),
   maxTicketsPerOrder: z.coerce.number().int().min(1).max(50),
+  // Promoção "paga N, ganha M": vazio = desligada.
+  promoBuy: z
+    .string()
+    .optional()
+    .transform((v) => (v?.trim() ? Number(v) : null))
+    .pipe(z.number({ error: "Promoção: quantidade inválida." }).int().min(1, "Promoção: mínimo 1.").max(50).nullable()),
+  promoFree: z.coerce.number({ error: "Promoção: oferta inválida." }).int().min(1, "Promoção: oferta mínima 1.").max(10),
+  promoLabel: optionalText(60),
+  // datetime-local, hora de Maputo (UTC+2, sem horário de verão).
+  promoEndsAt: z
+    .string()
+    .optional()
+    .transform((v) => (v?.trim() ? v.trim() : null))
+    .pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Promoção: data de fim inválida.").nullable())
+    .transform((v) => (v ? new Date(`${v}:00+02:00`).toISOString() : null)),
 });
 
 export const ticketTypeFormSchema = z.object({

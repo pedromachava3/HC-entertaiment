@@ -11,6 +11,7 @@ export type OrderItem = {
   unit_price_cents: number;
   quantity: number;
   line_total_cents: number;
+  free_quantity: number;
   sort_order: number;
 };
 

@@ -36,6 +36,10 @@ function eventPayload(fd: FormData) {
     doorInfo: fd.get("doorInfo") ?? undefined,
     lineup: fd.get("lineup") ?? undefined,
     maxTicketsPerOrder: fd.get("maxTicketsPerOrder") ?? 10,
+    promoBuy: fd.get("promoBuy") ?? undefined,
+    promoFree: fd.get("promoFree") || 1,
+    promoLabel: fd.get("promoLabel") ?? undefined,
+    promoEndsAt: fd.get("promoEndsAt") ?? undefined,
   });
 }
 
@@ -52,6 +56,10 @@ function toRow(d: z.output<typeof eventFormSchema>) {
     door_info: d.doorInfo,
     lineup: d.lineup,
     max_tickets_per_order: d.maxTicketsPerOrder,
+    promo_buy: d.promoBuy,
+    promo_free: d.promoFree,
+    promo_label: d.promoLabel,
+    promo_ends_at: d.promoEndsAt,
   };
 }
 

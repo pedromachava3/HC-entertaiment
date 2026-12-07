@@ -199,9 +199,10 @@ export default async function OrderPage(props: PageProps<"/encomenda/[referencia
             {order.event.venue ? <p className="text-sm text-mute">{order.event.venue}</p> : null}
             <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-sm">
               {order.order_items.map((i) => (
-                <div key={i.id} className="flex justify-between gap-3">
-                  <span>{i.quantity} × {i.ticket_type_name} <span className="text-white/40">({formatMZN(i.unit_price_cents)})</span></span>
+                <div key={i.id} className="flex flex-wrap justify-between gap-x-3">
+                  <span>{i.quantity - (i.free_quantity ?? 0)} × {i.ticket_type_name} <span className="text-white/40">({formatMZN(i.unit_price_cents)})</span></span>
                   <span className="font-semibold">{formatMZN(i.line_total_cents)}</span>
+                  {i.free_quantity ? <span className="basis-full text-amber-300">+ {i.free_quantity} × {i.ticket_type_name} grátis (promoção)</span> : null}
                 </div>
               ))}
             </div>

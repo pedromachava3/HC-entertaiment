@@ -9,6 +9,7 @@ import { getEventById } from "@/lib/data/events";
 import { isOnSale } from "@/lib/data/site";
 import { todayInMaputo } from "@/lib/format";
 import { availableOf } from "@/lib/types";
+import { activePromo } from "@/lib/promo";
 
 export const metadata: Metadata = { title: "Comprar bilhetes", robots: { index: false } };
 
@@ -35,11 +36,13 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[eventId]
             <ManualPurchase
               eventName={event.name}
               eventDate={event.event_date}
+              promo={activePromo(event)}
               types={event.ticket_types.map((t) => ({ name: t.name, priceCents: Number(t.price_cents) }))}
             />
             <p className="mt-6 text-center text-sm text-white/50">— ou faça a encomenda aqui no site —</p>
           </div>
           <CheckoutClient
+            promo={activePromo(event)}
             event={{
               id: event.id,
               name: event.name,

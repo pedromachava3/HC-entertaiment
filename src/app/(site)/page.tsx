@@ -6,6 +6,8 @@ import { Badge, Container, Eyebrow, SectionTitle } from "@/components/ui/primiti
 import { Poster } from "@/components/site/poster";
 import { Countdown } from "@/components/site/countdown";
 import { Marquee } from "@/components/site/marquee";
+import { PromoBanner } from "@/components/site/promo-banner";
+import { activePromo } from "@/lib/promo";
 import { COMPANY } from "@/lib/config";
 import { getPastEvents } from "@/lib/data/events";
 import { getFeaturedEvent, isOnSale } from "@/lib/data/site";
@@ -23,6 +25,7 @@ export default async function HomePage() {
   const onSale = featured ? isOnSale(featured) : false;
   const buyHref = featured && onSale ? `/checkout/${featured.id}` : "/eventos";
   const bg = posterUrl(featured?.poster?.thumb_path);
+  const promo = featured && onSale ? activePromo(featured) : null;
 
   const site = publicEnv().siteUrl;
   const orgJsonLd = {
@@ -71,6 +74,7 @@ export default async function HomePage() {
             <p className="mt-5 max-w-xl animate-fade-up text-base text-white/70 [animation-delay:220ms] sm:text-lg">
               “{COMPANY.tagline}”
             </p>
+            {promo ? <PromoBanner promo={promo} href={buyHref} className="mt-8 max-w-xl animate-fade-up [animation-delay:240ms]" /> : null}
             <div className="mt-10 flex animate-fade-up flex-col gap-3 [animation-delay:280ms] sm:flex-row">
               <Link href="/eventos" className={buttonVariants({ variant: "outline", size: "lg" })}>
                 Explorar Eventos <ArrowRight />

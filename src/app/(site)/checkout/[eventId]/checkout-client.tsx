@@ -2,13 +2,14 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Loader2, Minus, Plus, ShieldCheck, Ticket } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Gift, Loader2, Minus, Plus, ShieldCheck, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, Badge, Card, Field, Input } from "@/components/ui/primitives";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/lib/config";
 import { formatDateLong, formatMZN, formatTime } from "@/lib/format";
 import { formatPhone } from "@/lib/phone";
 import { computeTotals } from "@/lib/pricing";
+import { freeFor, promoText, type Promo } from "@/lib/promo";
 import { checkoutSchema } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 import { uuidv4 } from "@/lib/uuid";
@@ -27,7 +28,7 @@ type EventView = { id: string; name: string; eventDate: string; startTime: strin
 
 const STEPS = ["Bilhetes", "Os seus dados", "Revisão"];
 
-export function CheckoutClient({ event, types }: { event: EventView; types: TypeView[] }) {
+export function CheckoutClient({ event, types, promo = null }: { event: EventView; types: TypeView[]; promo?: Promo | null }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [qty, setQty] = useState<Record<string, number>>({});
@@ -38,7 +39,7 @@ export function CheckoutClient({ event, types }: { event: EventView; types: Type
   // Chave de idempotência: um duplo clique ou reenvio não cria duas encomendas.
   const [idempotencyKey] = useState(() => uuidv4());
 
-  const totals = useMemo(() => computeTotals(types, qty), [types, qty]);
+  const totals = useMemo(() => computeTotals(types, qty, promo), [types, qty, promo]);
 
   function change(t: TypeView, delta: number) {
     setQty((prev) => {
@@ -130,6 +131,12 @@ export function CheckoutClient({ event, types }: { event: EventView; types: Type
         {step === 0 ? (
           <section aria-labelledby="sel-title">
             <h2 id="sel-title" className="sr-only">Seleccione os bilhetes</h2>
+            {promo ? (
+              <div className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm">
+                <Gift className="size-6 shrink-0 text-amber-300" />
+                <p><strong className="uppercase text-amber-200">{promo.label}:</strong> {promoText(promo).toLowerCase()} do mesmo tipo de bilhete. A oferta é adicionada automaticamente.</p>
+              </div>
+            ) : null}
             <div className="space-y-4">
               {types.map((t) => {
                 const q = qty[t.id] ?? 0;
@@ -170,13 +177,17 @@ export function CheckoutClient({ event, types }: { event: EventView; types: Type
                     {q > 0 ? (
                       <p className="mt-3 border-t border-white/10 pt-3 text-sm text-white/70">
                         Subtotal: {q} × {formatMZN(t.priceCents)} = <strong className="text-white">{formatMZN(q * t.priceCents)}</strong>
+                        {freeFor(q, promo) > 0 ? <span className="ml-2 font-semibold text-amber-300">+ {freeFor(q, promo)} grátis 🎁</span> : null}
                       </p>
+                    ) : null}
+                    {promo && q > 0 && freeFor(q, promo) === 0 ? (
+                      <p className="mt-1 text-xs text-amber-200/80">Mais {promo.buy - (q % promo.buy)} e ganha {promo.free} {t.name} grátis.</p>
                     ) : null}
                   </Card>
                 );
               })}
             </div>
-            <p className="mt-4 text-xs text-white/40">Máximo de {event.maxPerOrder} bilhetes por encomenda.</p>
+            <p className="mt-4 text-xs text-white/40">Máximo de {event.maxPerOrder} bilhetes pagos por encomenda{promo ? " (os bilhetes oferecidos não contam)" : ""}.</p>
             <div className="mt-8 flex justify-end">
               <Button size="lg" disabled={totals.quantity === 0} onClick={() => setStep(1)}>
                 Continuar <ArrowRight />
@@ -286,9 +297,10 @@ export function CheckoutClient({ event, types }: { event: EventView; types: Type
             {totals.lines.map((l) => {
               const t = types.find((x) => x.id === l.id)!;
               return (
-                <div key={l.id} className="flex justify-between gap-3">
+                <div key={l.id} className="flex flex-wrap justify-between gap-x-3">
                   <span>{l.quantity} × {t.name} <span className="text-white/40">({formatMZN(l.unitCents)})</span></span>
                   <span className="font-semibold">{formatMZN(l.subtotalCents)}</span>
+                  {l.freeQuantity > 0 ? <span className="basis-full text-amber-300">+ {l.freeQuantity} × {t.name} grátis</span> : null}
                 </div>
               );
             })}

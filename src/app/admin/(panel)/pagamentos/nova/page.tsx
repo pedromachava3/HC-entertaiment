@@ -5,6 +5,7 @@ import { ManualSaleForm } from "@/components/admin/manual-sale-form";
 import { Card } from "@/components/ui/primitives";
 import { formatDateShort, todayInMaputo } from "@/lib/format";
 import { availableOf, type EventWithRelations } from "@/lib/types";
+import { activePromo } from "@/lib/promo";
 
 export default async function NewManualSale() {
   await requireAdmin();
@@ -20,6 +21,7 @@ export default async function NewManualSale() {
     id: e.id,
     name: e.name,
     date: formatDateShort(e.event_date),
+    promo: activePromo(e),
     types: e.ticket_types
       .filter((t) => t.is_active)
       .sort((a, b) => a.sort_order - b.sort_order)

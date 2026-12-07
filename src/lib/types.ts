@@ -50,6 +50,10 @@ export type EventRow = {
   sales_status: SalesStatus;
   is_archived: boolean;
   max_tickets_per_order: number;
+  promo_buy: number | null;
+  promo_free: number;
+  promo_label: string | null;
+  promo_ends_at: string | null;
   created_at: string;
   updated_at: string;
 };

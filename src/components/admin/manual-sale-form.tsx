@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Alert, Field, Input, Select } from "@/components/ui/primitives";
 import { manualSaleAction } from "@/app/admin/actions";
 import { formatMZN } from "@/lib/format";
+import { freeFor, promoText, type Promo } from "@/lib/promo";
 
-type Ev = { id: string; name: string; date: string; types: { id: string; name: string; priceCents: number; available: number }[] };
+type Ev = { id: string; name: string; date: string; promo: Promo | null; types: { id: string; name: string; priceCents: number; available: number }[] };
 
 export function ManualSaleForm({ events }: { events: Ev[] }) {
   const [state, action, pending] = useActionState(manualSaleAction, null);
@@ -24,11 +25,15 @@ export function ManualSaleForm({ events }: { events: Ev[] }) {
           {events.map((e) => <option key={e.id} value={e.id}>{e.name} — {e.date}</option>)}
         </Select>
       </Field>
+      {ev?.promo ? (
+        <Alert tone="info">Promoção activa — {ev.promo.label}: {promoText(ev.promo).toLowerCase()}. Indique só os bilhetes <strong>pagos</strong>; os grátis são adicionados automaticamente.</Alert>
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
         {(ev?.types ?? []).map((t) => (
           <Field key={t.id} label={`${t.name} · ${formatMZN(t.priceCents)} (disp. ${t.available})`} htmlFor={`q-${t.id}`}>
             <Input id={`q-${t.id}`} name={`qty_${t.id}`} type="number" min={0} max={Math.min(50, t.available)} inputMode="numeric"
               value={qty[t.id] ?? ""} onChange={(e) => setQty({ ...qty, [t.id]: Math.max(0, Number(e.target.value) || 0) })} />
+            {freeFor(qty[t.id] ?? 0, ev?.promo ?? null) > 0 ? <p className="mt-1 text-xs text-amber-300">+ {freeFor(qty[t.id] ?? 0, ev?.promo ?? null)} grátis</p> : null}
           </Field>
         ))}
       </div>

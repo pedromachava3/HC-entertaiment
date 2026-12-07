@@ -156,7 +156,7 @@ export default async function PaymentDetail(props: PageProps<"/admin/pagamentos/
             {order.customer_email ? <p className="text-white/70">{order.customer_email}</p> : null}
             <div className="mt-5 space-y-1.5 border-t border-white/10 pt-4">
               {order.order_items.map((i) => (
-                <div key={i.id} className="flex justify-between"><span>{i.quantity} × {i.ticket_type_name} ({formatMZN(i.unit_price_cents)})</span><span>{formatMZN(i.line_total_cents)}</span></div>
+                <div key={i.id} className="flex flex-wrap justify-between gap-x-3"><span>{i.quantity - (i.free_quantity ?? 0)} × {i.ticket_type_name} ({formatMZN(i.unit_price_cents)})</span><span>{formatMZN(i.line_total_cents)}</span>{i.free_quantity ? <span className="basis-full text-amber-300">+ {i.free_quantity} grátis (promoção)</span> : null}</div>
               ))}
               <div className="flex justify-between border-t border-white/10 pt-2 text-base font-bold"><span>Total</span><span>{formatMZN(order.total_cents)}</span></div>
             </div>
